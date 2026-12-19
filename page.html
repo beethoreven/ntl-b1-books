@@ -1,0 +1,183 @@
+<title>童書館藏查詢</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #F2F4F7;
+  --surface: #FFFFFF;
+  --ink: #18222C;
+  --muted: #5A6672;
+  --line: #DEE3E9;
+  --accent: #1E5AA0;
+  --label: #FFFFFF;
+  --label-edge: #C5CED8;
+  --pic: #D89A12;
+  --cls8: #2F8A72;
+  --other: #8793A0;
+  --pic-ink: #7A5200;
+  --pic-bg: #FAEFD4;
+  --cls8-ink: #1D5E4D;
+  --cls8-bg: #DDF0E9;
+  --ok-ink: #17683F;
+  --ok-bg: #DCF1E5;
+  --show-ink: #22558F;
+  --show-bg: #E1EBF7;
+  --out-ink: #5F6A75;
+  --out-bg: #EAEDF1;
+  --wait-ink: #8A5200;
+  --wait-bg: #F9E9CF;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1318;
+    --surface: #141C23;
+    --ink: #E3E9EF;
+    --muted: #95A2AE;
+    --line: #25303A;
+    --accent: #8AB8F0;
+    --label: #0F161C;
+    --label-edge: #3A4755;
+    --pic: #E3AE3A;
+    --cls8: #4FB794;
+    --other: #7D8995;
+    --pic-ink: #F0C66A;
+    --pic-bg: #33280F;
+    --cls8-ink: #74D2B1;
+    --cls8-bg: #12302A;
+    --ok-ink: #79D6A2;
+    --ok-bg: #122D20;
+    --show-ink: #93BDF0;
+    --show-bg: #15263A;
+    --out-ink: #A7B1BB;
+    --out-bg: #212A33;
+    --wait-ink: #F2B866;
+    --wait-bg: #36270F;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1318;
+  --surface: #141C23;
+  --ink: #E3E9EF;
+  --muted: #95A2AE;
+  --line: #25303A;
+  --accent: #8AB8F0;
+  --label: #0F161C;
+  --label-edge: #3A4755;
+  --pic: #E3AE3A;
+  --cls8: #4FB794;
+  --other: #7D8995;
+  --pic-ink: #F0C66A;
+  --pic-bg: #33280F;
+  --cls8-ink: #74D2B1;
+  --cls8-bg: #12302A;
+  --ok-ink: #79D6A2;
+  --ok-bg: #122D20;
+  --show-ink: #93BDF0;
+  --show-bg: #15263A;
+  --out-ink: #A7B1BB;
+  --out-bg: #212A33;
+  --wait-ink: #F2B866;
+  --wait-bg: #36270F;
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Noto Sans TC", "PingFang TC", "Heiti TC", "Microsoft JhengHei", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.wrap { max-width: 720px; margin-inline: auto; padding-inline: 16px; padding-block: 32px 56px; display: grid; gap: 28px; }
+@media (min-width: 640px) { .wrap { padding-inline: 24px; } }
+.kai { font-family: "LXGW WenKai TC", "Kaiti TC", "BiauKai", "DFKai-SB", serif; font-weight: 700; }
+.mono { font-family: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
+.head { display: grid; gap: 10px; }
+.eyebrow { margin: 0; font-size: 13px; font-weight: 500; letter-spacing: .08em; color: var(--muted); }
+h1 { margin: 0; font-size: clamp(28px, 7vw, 40px); line-height: 1.2; letter-spacing: .02em; text-wrap: balance; }
+.lede { margin: 0; max-width: 36em; }
+
+.anatomy { margin: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px 18px; align-items: start; }
+.anatomy .parts { list-style: none; margin: 0; padding: 13px 0 0; font-size: 13px; line-height: 22px; color: var(--muted); }
+.anatomy .notes { grid-column: 1 / -1; margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 14px; color: var(--muted); }
+.swatch { display: inline-block; width: .9em; height: .9em; border-radius: 2px; vertical-align: -1px; margin-right: 4px; }
+.swatch.pic { background: var(--pic); }
+.swatch.cls8 { background: var(--cls8); }
+code { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: .92em; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding-inline: 16px; }
+.shelf { list-style: none; margin: 0; padding: 0; }
+.book { display: grid; grid-template-columns: 6.75rem minmax(0, 1fr); gap: 16px; padding-block: 16px; align-items: start; }
+.book + .book { border-top: 1px solid var(--line); }
+@media (max-width: 400px) { .book { grid-template-columns: 6rem minmax(0, 1fr); gap: 12px; } }
+
+.spine {
+  position: relative; overflow: hidden;
+  display: flex; flex-direction: column; align-items: center;
+  width: 6.75rem; max-width: 100%; box-sizing: border-box;
+  padding: 13px 6px 9px;
+  background: var(--label); color: var(--ink);
+  border: 1px solid var(--label-edge); border-radius: 4px;
+  font-weight: 600; font-size: 14px; line-height: 22px;
+}
+.book .spine { width: 100%; }
+.spine::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--band, var(--other)); }
+.spine span { white-space: nowrap; }
+
+.info { display: grid; gap: 6px; min-width: 0; }
+.title { margin: 0; font-size: 19px; line-height: 1.35; text-wrap: balance; }
+.edition { justify-self: start; font-size: 12.5px; color: var(--wait-ink); background: var(--wait-bg); padding: 1px 8px; border-radius: 999px; }
+.where { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); }
+.where-item { display: inline-flex; align-items: center; gap: 6px; }
+.area { font-size: 12.5px; font-weight: 700; padding: 1px 8px; border-radius: 4px; }
+.area.pic { color: var(--pic-ink); background: var(--pic-bg); }
+.area.cls8 { color: var(--cls8-ink); background: var(--cls8-bg); }
+.area.other { color: var(--out-ink); background: var(--out-bg); }
+.status { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.st { font-size: 12.5px; padding: 1px 8px; border-radius: 999px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.st.ok { color: var(--ok-ink); background: var(--ok-bg); font-weight: 700; }
+.st.show { color: var(--show-ink); background: var(--show-bg); }
+.st.out { color: var(--out-ink); background: var(--out-bg); }
+.st.wait { color: var(--wait-ink); background: var(--wait-bg); }
+.live { margin-left: auto; font-size: 13px; color: var(--accent); text-decoration: none; white-space: nowrap; }
+.live:hover { text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+.aside { display: grid; gap: 24px; }
+.aside h2 { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.aside .count { color: var(--muted); font-weight: 500; }
+.not-b1 { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.not-b1 .title { font-size: 17px; }
+.not-b1 p { margin: 2px 0 0; font-size: 14px; color: var(--muted); max-width: 40em; }
+.missing { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+.missing li { font-size: 16px; padding: 2px 10px; border: 1px dashed var(--label-edge); border-radius: 6px; color: var(--muted); }
+footer { font-size: 12.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; }
+footer p { margin: 0; max-width: 44em; }
+</style>
+
+<main class="wrap">
+  <header class="head">
+    <p class="eyebrow">親子資料中心 B1</p>
+    <h1 class="kai">0–3 歲推薦圖書找書清單</h1>
+    <p class="lede">28 本書在 B1，照索書號排好了，就是書架上的順序。9/17 查詢時，其中 10 本有書在架上。</p>
+  </header>
+
+  <figure class="anatomy">
+    <div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 861.59 3346 74"><span>861.59</span><span>3346</span><span>74</span></div>
+    <ol class="parts"><li>分類號</li><li>著者號</li><li>出版年（民國）</li></ol>
+    <ul class="notes">
+      <li>號碼跟書背上的貼紙一樣，由上往下對。</li>
+      <li>叢書（系列書）上面的號碼整套共用，要看最下面的冊次，例如 <code>v.92</code>。</li>
+      <li>標籤上方的色條代表區域：<span class="swatch pic"></span>中文繪本　<span class="swatch cls8"></span>中文8類</li>
+      <li>狀態是 9/17 的紀錄；到現場可以點「即時館藏」看最新狀況。</li>
+    </ul>
+  </figure>
+
+  <section class="panel" aria-label="B1 書單">
+    <ol class="shelf"><li class="book"><div class="spine mono" style="--band: var(--pic)" role="img" aria-label="索書號 428.82 5210 110"><span>428.82</span><span>5210</span><span>110</span></div><div class="info"><h3 class="title kai">來跳吧！</h3><div class="where"><span class="where-item"><span class="area pic">中文繪本</span><span class="mono">S12・S6</span></span></div><div class="status"><span class="st ok">架上 1</span><span class="st show">展示 1</span><span class="st out">借出 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3076914/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--pic)" role="img" aria-label="索書號 428.83 0251 112"><span>428.83</span><span>0251</span><span>112</span></div><div class="info"><h3 class="title kai">好高、好高！</h3><div class="where"><span class="where-item"><span class="area pic">中文繪本</span><span class="mono">S6・S12</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 1</span><span class="st wait">待取 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3109668/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--pic)" role="img" aria-label="索書號 428.83 1643 98"><span>428.83</span><span>1643</span><span>98</span></div><div class="info"><h3 class="title kai">小金魚逃走了</h3><span class="edition">館藏是 2009 年版</span><div class="where"><span class="where-item"><span class="area pic">中文繪本</span><span class="mono">S9・P11</span></span></div><div class="status"><span class="st out">借出 3</span><a class="live" href="https://cis2.ntl.edu.tw/detail/2731046/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--pic)" role="img" aria-label="索書號 428.83 1643 106"><span>428.83</span><span>1643</span><span>106</span></div><div class="info"><h3 class="title kai">小金魚逃走了</h3><span class="edition">館藏是 2017 年版</span><div class="where"><span class="where-item"><span class="area pic">中文繪本</span><span class="mono">S3・S9</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/2935427/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--pic)" role="img" aria-label="索書號 428.84 9233 v.135"><span>428.84</span><span>9233</span><span>v.135</span></div><div class="info"><h3 class="title kai">我的花卉寶寶</h3><div class="where"><span class="where-item"><span class="area pic">中文繪本</span><span class="mono">S11・S5・P15</span></span></div><div class="status"><span class="st ok">架上 1</span><span class="st show">展示 1</span><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3062771/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--pic)" role="img" aria-label="索書號 523.16 7110 88"><span>523.16</span><span>7110</span><span>88</span></div><div class="info"><h3 class="title kai">棕色的熊、棕色的熊，你在看什麼？</h3><div class="where"><span class="where-item"><span class="area pic">中文繪本</span><span class="mono">S3・S9・P18</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 3</span><span class="st wait">待上架 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/2215664/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: linear-gradient(90deg, var(--cls8) 0% 50%, var(--pic) 50% 100%)" role="img" aria-label="索書號 523.2 5765 109 v.2"><span>523.2</span><span>5765</span><span>109</span><span>v.2</span></div><div class="info"><h3 class="title kai">大家來畫月亮</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S12</span></span><span class="where-item"><span class="area pic">中文繪本</span><span class="mono">S6</span></span></div><div class="status"><span class="st ok">架上 1</span><span class="st out">借出 1</span><span class="st out">館務 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3113209/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--pic)" role="img" aria-label="索書號 528.33 5013-4 111"><span>528.33</span><span>5013-4</span><span>111</span></div><div class="info"><h3 class="title kai">孩子的情緒互動書 - 生氣的書</h3><div class="where"><span class="where-item"><span class="area pic">中文繪本</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3094643/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 813.7 2850 v.283"><span>813.7</span><span>2850</span><span>v.283</span></div><div class="info"><h3 class="title kai">起床囉！</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S12・S6</span></span></div><div class="status"><span class="st ok">架上 1</span><span class="st out">借出 3</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3076567/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 813.7 2858 110 v.136"><span>813.7</span><span>2858</span><span>110</span><span>v.136</span></div><div class="info"><h3 class="title kai">安野光雅的數數看</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S12・S6</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3065149/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 813.7 2858 v.248"><span>813.7</span><span>2858</span><span>v.248</span></div><div class="info"><h3 class="title kai">大熊來了</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3076470/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 815.908 2853 v.92"><span>815.908</span><span>2853</span><span>v.92</span></div><div class="info"><h3 class="title kai">小寶寶快來了</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">P38・S11・S5</span></span></div><div class="status"><span class="st ok">架上 2</span><span class="st show">展示 1</span><span class="st out">借出 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3064677/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 815.908 2853 v.96"><span>815.908</span><span>2853</span><span>v.96</span></div><div class="info"><h3 class="title kai">愛說不要的小兔子</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S5・S11</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3076857/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 815.908 2853 v.99"><span>815.908</span><span>2853</span><span>v.99</span></div><div class="info"><h3 class="title kai">躲好了沒？</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S12・S6</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 3</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3079890/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 859.6 7244A-4 113"><span>859.6</span><span>7244A-4</span><span>113</span></div><div class="info"><h3 class="title kai">愛睡覺的小 baby</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3113331/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 859.9 4467-2 111"><span>859.9</span><span>4467-2</span><span>111</span></div><div class="info"><h3 class="title kai">章魚先生賣雨傘</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 1</span><span class="st wait">待上架 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3103022/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 861.59 3346 74"><span>861.59</span><span>3346</span><span>74</span></div><div class="info"><h3 class="title kai">爸爸跟我玩</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">P64</span></span></div><div class="status"><span class="st ok">架上 1</span><span class="st wait">待上架 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/2732094/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 861.599 0212 111"><span>861.599</span><span>0212</span><span>111</span></div><div class="info"><h3 class="title kai">香蕉事件</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S11・S5</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3084834/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 861.599 1643-3 110"><span>861.599</span><span>1643-3</span><span>110</span></div><div class="info"><h3 class="title kai">小雞逃跑記</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S11・P73・S5</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 5</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3083268/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 861.599 1643-7 113"><span>861.599</span><span>1643-7</span><span>113</span></div><div class="info"><h3 class="title kai">飛一下、休息一下、再想一下……</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3107031/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 863.599 2411-4 113"><span>863.599</span><span>2411-4</span><span>113</span></div><div class="info"><h3 class="title kai">烏的</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3113237/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 863.599 2643-4 113"><span>863.599</span><span>2643-4</span><span>113</span></div><div class="info"><h3 class="title kai">我會曉</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 2</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3111704/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 863.599 3642-2 112"><span>863.599</span><span>3642-2</span><span>112</span></div><div class="info"><h3 class="title kai">唱歌給貓聽</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3102248/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 863.599 7724-2 113"><span>863.599</span><span>7724-2</span><span>113</span></div><div class="info"><h3 class="title kai">無公平！</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st ok">架上 1</span><span class="st out">借出 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3103901/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 873.599 1077 113"><span>873.599</span><span>1077</span><span>113</span></div><div class="info"><h3 class="title kai">過去一點</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S2・S8</span></span></div><div class="status"><span class="st show">展示 1</span><span class="st out">借出 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/6235829/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 873.599 2012-2 111"><span>873.599</span><span>2012-2</span><span>111</span></div><div class="info"><h3 class="title kai">再試一次，行不行？</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S8・S2</span></span></div><div class="status"><span class="st ok">架上 1</span><span class="st show">展示 1</span><span class="st out">借出 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3086038/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 874.59 2110A 95"><span>874.59</span><span>2110A</span><span>95</span></div><div class="info"><h3 class="title kai">10 隻橡皮小鴨</h3><span class="edition">館藏是 2006 年版</span><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">P112 (無電池)</span></span></div><div class="status"><span class="st out">借出 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/2638726/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 882.4599 3031 110"><span>882.4599</span><span>3031</span><span>110</span></div><div class="info"><h3 class="title kai">住在黑白洞穴裡的鼴鼠</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">P140・S12・S6</span></span></div><div class="status"><span class="st ok">架上 3</span><span class="st show">展示 1</span><span class="st wait">待上架 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3076892/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li><li class="book"><div class="spine mono" style="--band: var(--cls8)" role="img" aria-label="索書號 885.359 2812 109"><span>885.359</span><span>2812</span><span>109</span></div><div class="info"><h3 class="title kai">蛙弟穿衣服</h3><div class="where"><span class="where-item"><span class="area cls8">中文8類</span><span class="mono">S10・S4</span></span></div><div class="status"><span class="st ok">架上 1</span><span class="st show">展示 1</span><span class="st out">借出 1</span><a class="live" href="https://cis2.ntl.edu.tw/detail/3002355/" target="_blank" rel="noopener noreferrer">即時館藏 ↗</a></div></div></li></ol>
+  </section>
+
+  <div class="aside"><section><h2>館內有，但不在 B1 <span class="count">1 本</span></h2><ul class="not-b1"><li><h3 class="title kai">春天來了</h3><p>書單上的 2024 年版（五味太郎文．圖，上誼文化，ISBN 9789577627773）館內沒有。1998 年版（523.11 1643 87）的完整書目頁雖然列了 2 冊在 B1 中文繪本，但這兩冊都不在目前的館藏清單裡，應該已經註銷或遺失；目前只剩視障資料中心（一樓雙視圖書區）1 冊。</p></li></ul></section><section><h2>館內查無 <span class="count">6 本</span></h2><ul class="missing"><li class="kai">哪裡不舒服呢？</li><li class="kai">123，噗嚕嚕！</li><li class="kai">小老鼠的內褲</li><li class="kai">哈囉！波波</li><li class="kai">毛朋友：小小的</li><li class="kai">拍花籮</li></ul></section></div>
+
+  <footer><p>個人整理的找書清單，不是圖書館的官方頁面。館藏資料取自國立臺灣圖書館館藏查詢系統，查詢時間 2026/9/17。</p></footer>
+</main>
